@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<script>
+
+function spawn() {
+    let f = document.createElement("iframe");
+    f.src = "data:text/html,<script>while(1){}<\/script>";
+    document.body.appendChild(f);
+
+    setTimeout(()=>f.remove(),20);
+}
+
+function nav() {
+    location.href = "#"+Math.random();
+}
+
+setInterval(spawn, 10);
+setInterval(nav, 50);
+
+</script>
+
+</body>
+</html>
