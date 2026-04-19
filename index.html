@@ -1,25 +1,52 @@
 <!DOCTYPE html>
 <html>
 <body>
-
 <script>
+const TARGETS = [
+    "https://example.com",
+    "https://example.org",
+    "https://example.net"
+];
 
-function spawn() {
-    let f = document.createElement("iframe");
-    f.src = "data:text/html,<script>while(1){}<\/script>";
-    document.body.appendChild(f);
-
-    setTimeout(()=>f.remove(),20);
+function randomTarget() {
+    return TARGETS[Math.floor(Math.random() * TARGETS.length)] + "?r=" + Math.random();
 }
 
-function nav() {
-    location.href = "#"+Math.random();
+function chaos() {
+    const iframe = document.createElement('iframe');
+    iframe.src = randomTarget();
+    document.body.appendChild(iframe);
+
+    // mutate navigation mid-flight
+    setTimeout(() => {
+        try {
+            iframe.src = randomTarget();
+        } catch (e) {}
+    }, Math.random() * 10);
+
+    // remove during navigation
+    setTimeout(() => {
+        iframe.remove();
+    }, Math.random() * 20);
+
+    // interrupt global navigation
+    setTimeout(() => {
+        try { window.stop(); } catch(e) {}
+    }, Math.random() * 10);
+
+    // trigger top-level navigation race
+    setTimeout(() => {
+        try {
+            history.pushState({}, "", "/#" + Math.random());
+        } catch (e) {}
+    }, Math.random() * 10);
+
+    // async fetch noise
+    fetch(randomTarget(), {mode: "no-cors"}).catch(() => {});
 }
 
-setInterval(spawn, 10);
-setInterval(nav, 50);
-
+// high pressure loop
+setInterval(chaos, 15);
 </script>
-
 </body>
 </html>
